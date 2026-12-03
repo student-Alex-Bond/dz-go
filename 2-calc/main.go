@@ -34,29 +34,34 @@ func main() {
 			continue
 		}
 
-		switch typeOperationUser {
-		case "AVG":
-			lenArr := float64(len(arrNumbers))
-			for _, value := range arrNumbers {
-				result += value
-			}
-			result = result / lenArr
-			fmt.Printf("%s = %.2f\n", typeOperationUser, result)
-			return
-		case "SUM":
-			for _, value := range arrNumbers {
-				result += value
-			}
-			fmt.Printf("%s = %.2f\n", typeOperationUser, result)
-			return
-		case "MED":
-			result = medianFloat(arrNumbers)
-			fmt.Printf("%s = %.2f\n", typeOperationUser, result)
-			return
-		default:
+		ops := map[string]func([]float64) (float64,error){
+			"AVG": func(arrNumbers []float64) (float64, error) {
+				lenArr := float64(len(arrNumbers))
+				for _, value := range arrNumbers {
+					result += value
+				}
+				return (result / lenArr) , err
+			},
+			"SUM": func(arrNumbers []float64) (float64, error) {
+				result := 0.0
+				for _, value := range arrNumbers {
+					result += value
+				}
+				return result, err
+			},
+			"MED": func(arrNumbers []float64) (float64, error) {
+				return medianFloat(arrNumbers), err
+
+			},
+		}
+		result, err = ops[typeOperationUser](arrNumbers)
+		if err != nil {
 			fmt.Println("Something went wrong")
 			return
 		}
+		fmt.Printf("%s = %.2f\n", typeOperationUser, result)
+		return
+
 	}
 }
 
