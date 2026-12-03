@@ -10,16 +10,39 @@ import (
 	"strings"
 )
 
+func sum(items []float64) float64 {
+	result := 0.0
+	for _, value := range items {
+		result += value
+	}
+	return result
+}
+
 func main() {
+	valueOfUser := bufio.NewScanner(os.Stdin)
+
+	ops := map[string]func([]float64) (float64, error){
+		"AVG": func(arrNumbers []float64) (float64, error) {
+			if len(arrNumbers) == 0 {
+				return 0, errors.New("empty input")
+			}
+			return sum(arrNumbers) / float64(len(arrNumbers)), nil
+		},
+		"SUM": func(arrNumbers []float64) (float64, error) {
+			return sum(arrNumbers), nil
+		},
+		"MED": func(arrNumbers []float64) (float64, error) {
+			return medianFloat(arrNumbers), nil
+		},
+	}
 	for {
-
-		valueOfUser := bufio.NewScanner(os.Stdin)
-		arrNumbers := []float64{}
-		result := 0.0
-
-		typeOperationUser, err := getTypeOperation(valueOfUser)
-		if err != nil {
-			fmt.Println(err)
+		typeOperationUser := getTypeOperation(valueOfUser)
+		if typeOperationUser == "EXIT" {
+			fmt.Println("bye")
+			return
+		}
+		if _, ok := ops[typeOperationUser]; !ok {
+			fmt.Println("Unknown operation, try again")
 			continue
 		}
 		lineOfNumbers, err := getValueOfUser(valueOfUser)
@@ -28,40 +51,17 @@ func main() {
 			continue
 		}
 
-		arrNumbers, err = convertStrToSlice(lineOfNumbers)
+		arrNumbers, err := convertStrToSlice(lineOfNumbers)
 		if err != nil {
 			fmt.Println(err)
 			continue
 		}
-
-		ops := map[string]func([]float64) (float64,error){
-			"AVG": func(arrNumbers []float64) (float64, error) {
-				lenArr := float64(len(arrNumbers))
-				for _, value := range arrNumbers {
-					result += value
-				}
-				return (result / lenArr) , err
-			},
-			"SUM": func(arrNumbers []float64) (float64, error) {
-				result := 0.0
-				for _, value := range arrNumbers {
-					result += value
-				}
-				return result, err
-			},
-			"MED": func(arrNumbers []float64) (float64, error) {
-				return medianFloat(arrNumbers), err
-
-			},
-		}
-		result, err = ops[typeOperationUser](arrNumbers)
+		result, err := ops[typeOperationUser](arrNumbers)
 		if err != nil {
-			fmt.Println("Something went wrong")
-			return
+			fmt.Println(err)
+			continue
 		}
 		fmt.Printf("%s = %.2f\n", typeOperationUser, result)
-		return
-
 	}
 }
 
@@ -76,37 +76,35 @@ func convertStrToSlice(values string) ([]float64, error) {
 		}
 		num, err := strconv.ParseFloat(value, 64)
 		if err != nil {
-			return nil, errors.New("Not all items in the row are numbers")
+			return nil, errors.New("not all items in the row are numbers")
 		}
 		nums = append(nums, num)
 	}
 	if len(nums) == 0 {
-		return nil, errors.New("Empty line of numbers")
+		return nil, errors.New("empty line of numbers")
 	}
 	return nums, nil
 
 }
 
 func getValueOfUser(scan *bufio.Scanner) (string, error) {
-	fmt.Println("Enter the numbers separated by commas without space")
+	fmt.Println("Enter the numbers separated by commas")
 	if !scan.Scan() {
-		return "", errors.New("input break")
+		fmt.Println("bye")
+		os.Exit(0)
 	}
 	return scan.Text(), nil
 
 }
 
-func getTypeOperation(scan *bufio.Scanner) (string, error) {
-	fmt.Println("Enter type operation (AVG, SUM, MED)")
+func getTypeOperation(scan *bufio.Scanner) string {
+	fmt.Println("Enter type operation (AVG, SUM, MED) or EXIT for quit")
 	if !scan.Scan() {
-		return "", errors.New("ввод прерван")
+		os.Exit(0)
 	}
-	typeOperaionToUpper := strings.ToUpper(scan.Text())
+	typeOperationToUpper := strings.ToUpper(strings.TrimSpace(scan.Text()))
 
-	if typeOperaionToUpper == "AVG" || typeOperaionToUpper == "SUM" || typeOperaionToUpper == "MED" {
-		return typeOperaionToUpper, nil
-	}
-	return typeOperaionToUpper, errors.New("Enter type AVG or SUM or MED ")
+	return typeOperationToUpper
 
 }
 
