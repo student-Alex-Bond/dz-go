@@ -6,14 +6,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
 )
 
 type FileStorage struct {
-	fs    file.Reader
+	fs    file.ReaderWrite
 	path string
 }
-func NewFileStorage(fs file.Reader, path string) *FileStorage {
+func NewFileStorage(fs file.ReaderWrite, path string) *FileStorage {
 	return &FileStorage{fs: fs, path: path}
 }
 
@@ -25,7 +24,7 @@ func (s *FileStorage) SaveJSON(path string, data *bins.BinList) error {
 	if err != nil {
 		return fmt.Errorf("Не удалось преобразовать в JSON: %w", err)
 	}
-	err = os.WriteFile(path, buf, 0644)
+	err = s.fs.Write(path, buf)
 	if err != nil {
 		return fmt.Errorf("Не удалось записать: %w", err)
 	}
