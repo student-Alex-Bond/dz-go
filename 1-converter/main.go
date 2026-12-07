@@ -6,20 +6,20 @@ import (
 	"strings"
 )
 
-
 type ratesMap = map[string]map[string]float64
 type targetsMap = map[string][]string
+
 func main() {
 	var targets = targetsMap{
-	"USD": {"EUR", "RUB"},
-	"EUR": {"USD", "RUB"},
-	"RUB": {"EUR", "USD"},
-}
+		"USD": {"EUR", "RUB"},
+		"EUR": {"USD", "RUB"},
+		"RUB": {"EUR", "USD"},
+	}
 	var rates = ratesMap{
-	"USD": {"EUR": 0.92, "RUB": 92.5},
-	"EUR": {"USD": 1 / 0.92, "RUB": 100.5},
-	"RUB": {"USD": 1 / 92.5, "EUR": 1 / 100.5},
-}
+		"USD": {"EUR": 0.92, "RUB": 92.5},
+		"EUR": {"USD": 1 / 0.92, "RUB": 100.5},
+		"RUB": {"USD": 1 / 92.5, "EUR": 1 / 100.5},
+	}
 
 	currentCurrency := getUserInputCurrentCurrency()
 	currencyAmount := getUserInputCurrencyAmount()
