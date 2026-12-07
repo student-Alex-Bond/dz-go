@@ -1,23 +1,33 @@
 package api
 
 import (
-	"dz/bin-cli/bins"
 	"errors"
-	"os"
+	"io/fs"
+
+	"dz/bin-cli/bins"
 )
 
+// Store — локальное хранилище списка бинов.
 type Store interface {
 	ReadJSON() (*bins.BinList, error)
 	SaveJSON(*bins.BinList) error
 }
 
-type Client struct{ store Store }
+type KeyProvider interface {
+	Key() string
+}
 
-func NewClient(s Store) *Client { return &Client{store: s} }
+type Service struct {
+	store Store
+}
 
-func (c Client) AddBin(name string, private bool) error {
+func NewClient(s Store) *Service {
+	return &Service{store: s}
+}
+
+func (c Service) AddBin(name string, private bool) error {
 	list, err := c.store.ReadJSON()
-	if errors.Is(err, os.ErrNotExist) {
+	if errors.Is(err, fs.ErrNotExist) {
 		list = bins.NewBinList()
 	} else if err != nil {
 		return err
