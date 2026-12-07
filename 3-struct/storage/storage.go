@@ -16,7 +16,7 @@ func NewFileStorage(fs file.ReaderWrite, path string) *FileStorage {
 	return &FileStorage{fs: fs, path: path}
 }
 
-func (s *FileStorage) SaveJSON(path string, data *bins.BinList) error {
+func (s *FileStorage) SaveJSON( data *bins.BinList) error {
 	if data == nil {
 		return fmt.Errorf("нечего сохранять: список равен nil")
 	}
@@ -24,18 +24,18 @@ func (s *FileStorage) SaveJSON(path string, data *bins.BinList) error {
 	if err != nil {
 		return fmt.Errorf("Не удалось преобразовать в JSON: %w", err)
 	}
-	err = s.fs.Write(path, buf)
+	err = s.fs.Write(s.path, buf)
 	if err != nil {
 		return fmt.Errorf("Не удалось записать: %w", err)
 	}
 	return nil
 }
 
-func (s *FileStorage) ReadJSON(path string) (*bins.BinList, error) {
-	if !file.IsJSONPath(path) {
+func (s *FileStorage) ReadJSON() (*bins.BinList, error) {
+	if !file.IsJSONPath(s.path) {
 		return nil, errors.New("это не json файл")
 	}
-	buf, err := s.fs.Read(path)
+	buf, err := s.fs.Read(s.path)
 	if err != nil {
 		return nil, fmt.Errorf("Не удалось прочитать файл: %w", err)
 	}

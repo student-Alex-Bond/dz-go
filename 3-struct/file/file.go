@@ -22,7 +22,7 @@ type LocalFS struct{}
 
 func NewLocalFS() LocalFS { return LocalFS{} }
 
-func (LocalFS) ReadMyFile(path string) ([]byte, error) {
+func (LocalFS) Read(path string) ([]byte, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, fmt.Errorf("Не могу прочитать файл: %w", err)
