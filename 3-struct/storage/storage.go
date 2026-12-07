@@ -22,11 +22,11 @@ func (s *FileStorage) SaveJSON( data *bins.BinList) error {
 	}
 	buf, err := json.Marshal(data)
 	if err != nil {
-		return fmt.Errorf("Не удалось преобразовать в JSON: %w", err)
+		return fmt.Errorf("не удалось преобразовать в JSON: %w", err)
 	}
 	err = s.fs.Write(s.path, buf)
 	if err != nil {
-		return fmt.Errorf("Не удалось записать: %w", err)
+		return fmt.Errorf("не удалось записать: %w", err)
 	}
 	return nil
 }
@@ -37,12 +37,12 @@ func (s *FileStorage) ReadJSON() (*bins.BinList, error) {
 	}
 	buf, err := s.fs.Read(s.path)
 	if err != nil {
-		return nil, fmt.Errorf("Не удалось прочитать файл: %w", err)
+		return nil, fmt.Errorf("не удалось прочитать файл: %w", err)
 	}
 	var binList bins.BinList
 	err = json.Unmarshal(buf, &binList)
 	if err != nil {
-		return nil, fmt.Errorf("Не удалось преобразовать в JSON: %w", err)
+		return nil, fmt.Errorf("не удалось преобразовать в JSON: %w", err)
 	}
 	if binList.Bins == nil {
 		binList.Bins = make([]bins.Bin, 0)

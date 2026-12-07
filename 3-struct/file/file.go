@@ -25,7 +25,7 @@ func NewLocalFS() LocalFS { return LocalFS{} }
 func (LocalFS) Read(path string) ([]byte, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("Не могу прочитать файл: %w", err)
+		return nil, fmt.Errorf("не могу прочитать файл: %w", err)
 	}
 	return data, nil
 }
