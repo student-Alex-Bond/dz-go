@@ -1,6 +1,7 @@
 package bins
 
 import (
+	"encoding/json"
 	"errors"
 	"strings"
 	"time"
@@ -17,6 +18,31 @@ type Bin struct {
 
 type BinList struct {
 	Bins []Bin `json:"bins"`
+}
+
+// MarshalJSON гарантирует, что пустой список всегда пишется как [], а не null.
+// type alias — новый тип без методов, иначе json.Marshal(l) ушёл бы в рекурсию.
+func (l BinList) MarshalJSON() ([]byte, error) {
+	type alias BinList
+	if l.Bins == nil {
+		l.Bins = make([]Bin, 0)
+	}
+	return json.Marshal(alias(l))
+}
+
+// UnmarshalJSON гарантирует, что после чтения Bins никогда не nil.
+// Так {} и {"bins":null} дают пустой список, а не nil-слайс.
+func (l *BinList) UnmarshalJSON(data []byte) error {
+	type alias BinList
+	tmp := alias(*l)
+	if err := json.Unmarshal(data, &tmp); err != nil {
+		return err
+	}
+	if tmp.Bins == nil {
+		tmp.Bins = make([]Bin, 0)
+	}
+	*l = BinList(tmp)
+	return nil
 }
 
 func NewBin(name string, private bool) (*Bin, error) {

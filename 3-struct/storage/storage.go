@@ -1,51 +1,56 @@
 package storage
 
 import (
-	"dz/bin-cli/bins"
-	"dz/bin-cli/file"
 	"encoding/json"
 	"errors"
 	"fmt"
+
+	"dz/bin-cli/bins"
+	"dz/bin-cli/file"
 )
 
+// ErrNotJSON возвращается, если путь хранилища не .json.
+var ErrNotJSON = errors.New("файл хранилища должен иметь расширение .json")
+
 type FileStorage struct {
-	fs    file.ReaderWrite
+	fs   file.ReaderWrite
 	path string
 }
-func NewFileStorage(fs file.ReaderWrite, path string) *FileStorage {
-	return &FileStorage{fs: fs, path: path}
+
+// NewFileStorage проверяет путь сразу: невалидный путь ловится на сборке зависимостей,
+// а не при первом сохранении.
+func NewFileStorage(fs file.ReaderWrite, path string) (*FileStorage, error) {
+	if !file.IsJSONPath(path) {
+		return nil, fmt.Errorf("%w: %s", ErrNotJSON, path)
+	}
+	return &FileStorage{fs: fs, path: path}, nil
 }
 
-func (s *FileStorage) SaveJSON( data *bins.BinList) error {
-	if data == nil {
-		return fmt.Errorf("нечего сохранять: список равен nil")
+func (s *FileStorage) SaveJSON(list *bins.BinList) error {
+	if list == nil {
+		return errors.New("нечего сохранять: список равен nil")
 	}
-	buf, err := json.Marshal(data)
+	// Пустой список пишется как [], а не null — это гарантирует BinList.MarshalJSON.
+	buf, err := json.Marshal(list)
 	if err != nil {
-		return fmt.Errorf("не удалось преобразовать в JSON: %w", err)
+		return fmt.Errorf("сериализовать список: %w", err)
 	}
-	err = s.fs.Write(s.path, buf)
-	if err != nil {
-		return fmt.Errorf("не удалось записать: %w", err)
+	if err := s.fs.Write(s.path, buf); err != nil {
+		return fmt.Errorf("сохранить %s: %w", s.path, err)
 	}
 	return nil
 }
 
 func (s *FileStorage) ReadJSON() (*bins.BinList, error) {
-	if !file.IsJSONPath(s.path) {
-		return nil, errors.New("это не json файл")
-	}
 	buf, err := s.fs.Read(s.path)
 	if err != nil {
-		return nil, fmt.Errorf("не удалось прочитать файл: %w", err)
+		return nil, err // file.Read уже добавил путь и %w, второй слой не нужен
 	}
-	var binList bins.BinList
-	err = json.Unmarshal(buf, &binList)
-	if err != nil {
-		return nil, fmt.Errorf("не удалось преобразовать в JSON: %w", err)
+
+	var list bins.BinList
+	// Bins после разбора не бывает nil — гарантия BinList.UnmarshalJSON.
+	if err := json.Unmarshal(buf, &list); err != nil {
+		return nil, fmt.Errorf("разобрать %s как JSON: %w", s.path, err)
 	}
-	if binList.Bins == nil {
-		binList.Bins = make([]bins.Bin, 0)
-	}
-	return &binList, nil
+	return &list, nil
 }
