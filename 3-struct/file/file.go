@@ -7,24 +7,19 @@ import (
 	"strings"
 )
 
-type PathName struct {
-	fileName string
+type Reader interface {
+	Read(path string) ([]byte, error)
 }
 
-func NewPathName(name string) *PathName {
-	return &PathName{
-		fileName: name,
-	}
-}
 
-func (fl *PathName) ReadMyFile() ([]byte, error) {
-	data, err := os.ReadFile(fl.fileName)
+func ReadMyFile(path string) ([]byte, error) {
+	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, fmt.Errorf("Не могу прочитать файл: %w", err)
 	}
 	return data, nil
 }
 
-func (fl *PathName) IsJSONPath() bool {
-	return strings.EqualFold(filepath.Ext(strings.TrimSpace(fl.fileName)), ".json")
+func IsJSONPath(path string) bool {
+	return strings.EqualFold(filepath.Ext(strings.TrimSpace(path)), ".json")
 }

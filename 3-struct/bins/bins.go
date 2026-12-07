@@ -2,6 +2,7 @@ package bins
 
 import (
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -10,7 +11,7 @@ import (
 type Bin struct {
 	Id        string    `json:"id"`
 	Private   bool      `json:"private"`
-	CreatedAt time.Time `json:"crearedAt"`
+	CreatedAt time.Time `json:"created_at"`
 	Name      string    `json:"name"`
 }
 
@@ -19,13 +20,14 @@ type BinList struct {
 }
 
 func NewBin(name string, private bool) (*Bin, error) {
+	name = strings.TrimSpace(name)
 	if name == "" {
-		return nil, errors.New("ИМЕНИ НЕТ")
+		return nil, errors.New("имя не может быть пустым")
 	}
 	return &Bin{
 		Id:        uuid.New().String(),
 		Private:   private,
-		CreatedAt: time.Now().Local(),
+		CreatedAt: time.Now().UTC(),
 		Name:      name,
 	}, nil
 }
