@@ -19,10 +19,11 @@ type KeyProvider interface {
 
 type Service struct {
 	store Store
+	key   KeyProvider
 }
 
-func NewClient(s Store) *Service {
-	return &Service{store: s}
+func NewClient(s Store, key KeyProvider) *Service {
+	return &Service{store: s, key: key}
 }
 
 func (c Service) AddBin(name string, private bool) error {
